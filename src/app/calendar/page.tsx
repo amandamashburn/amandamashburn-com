@@ -13,6 +13,15 @@ import {
   buildCalendarWeeks,
   type CalendarWeek,
 } from "@/lib/calendar";
+import {
+  getUpcomingAstronomicalSeasons,
+  formatAstronomicalInstantUtc,
+} from "@/lib/astronomical-seasons";
+import {
+  getUpcomingMeteorologicalSeasons,
+  formatMeteorologicalStart,
+} from "@/lib/meteorological-seasons";
+import { formatCountdown } from "@/lib/season-countdown";
 
 // ─── Stat Card ─────────────────────────────────────────────────────────────
 
@@ -73,6 +82,102 @@ function DonutChart({ pct }: { pct: number }) {
           {pct.toFixed(1)}%
         </span>
       </div>
+    </div>
+  );
+}
+
+// ─── Seasons Panel ─────────────────────────────────────────────────────────
+
+function useLiveNow(anchorNow: Date) {
+  const [liveNow, setLiveNow] = useState(anchorNow);
+
+  useEffect(() => {
+    const id = setInterval(() => setLiveNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  return liveNow;
+}
+
+function SeasonsPanel({ anchorNow }: { anchorNow: Date }) {
+  const liveNow = useLiveNow(anchorNow);
+  const liveMs = liveNow.getTime();
+
+  const metSeasons = getUpcomingMeteorologicalSeasons(liveNow);
+  const astroSeasons = getUpcomingAstronomicalSeasons(liveNow);
+
+  const metTargetMs = metSeasons[0]?.startLocal.getTime() ?? 0;
+  const astroTargetMs = astroSeasons[0]?.instantUtc.getTime() ?? 0;
+
+  return (
+    <div className="mt-6 border border-foreground/15 rounded divide-y divide-foreground/10">
+      <details className="group px-4 py-3" open>
+        <summary className="flex cursor-pointer list-none items-center justify-between font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+          Meteorological Seasons
+          <span className="group-open:hidden">+</span>
+          <span className="hidden group-open:inline">−</span>
+        </summary>
+        <div className="mt-3 space-y-3">
+          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground/80">
+            Northern Hemisphere · starts at local midnight
+          </p>
+          <ul className="space-y-2">
+            {metSeasons.map((season, i) => (
+              <li
+                key={`${season.kind}-${season.startLocal.getTime()}`}
+                className="flex flex-col gap-0.5"
+              >
+                <span className="font-mono text-xs font-light">
+                  {season.label}
+                  <span className="text-muted-foreground">
+                    {" "}
+                    · {formatMeteorologicalStart(season.startLocal)}
+                  </span>
+                </span>
+                {i === 0 && (
+                  <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
+                    {formatCountdown(metTargetMs, liveMs)}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </details>
+
+      <details className="group px-4 py-3" open>
+        <summary className="flex cursor-pointer list-none items-center justify-between font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+          Astronomical Seasons
+          <span className="group-open:hidden">+</span>
+          <span className="hidden group-open:inline">−</span>
+        </summary>
+        <div className="mt-3 space-y-3">
+          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground/80">
+            Northern Hemisphere · equinoxes &amp; solstices (UTC)
+          </p>
+          <ul className="space-y-2">
+            {astroSeasons.map((season, i) => (
+              <li
+                key={`${season.kind}-${season.instantUtc.getTime()}`}
+                className="flex flex-col gap-0.5"
+              >
+                <span className="font-mono text-xs font-light">
+                  {season.label}
+                  <span className="text-muted-foreground">
+                    {" "}
+                    · {formatAstronomicalInstantUtc(season.instantUtc)}
+                  </span>
+                </span>
+                {i === 0 && (
+                  <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
+                    {formatCountdown(astroTargetMs, liveMs)}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </details>
     </div>
   );
 }
@@ -166,6 +271,8 @@ function StatsPanel({ now }: { now: Date }) {
           {isoYear} is {progress.toFixed(1)}% complete
         </p>
       </div>
+
+      <SeasonsPanel anchorNow={now} />
 
       {/* Info + tips */}
       <InfoPanel />
@@ -342,7 +449,8 @@ export default function CalendarPage() {
   const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
-    setNow(new Date());
+    const id = setTimeout(() => setNow(new Date()), 0);
+    return () => clearTimeout(id);
   }, []);
 
   const currentISOYear = now ? getISOWeekYear(now) : null;
