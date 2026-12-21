@@ -1,5 +1,4 @@
 import {
-  CONTACT_EMAILS,
   SAME_AS,
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -20,7 +19,6 @@ const homeJsonLd = {
       name: SITE_NAME,
       url: SITE_URL,
       description: SITE_DESCRIPTION,
-      email: [...CONTACT_EMAILS],
       sameAs: [...SAME_AS],
     },
   ],
@@ -87,15 +85,6 @@ export default function Home() {
             </a>
           </nav>
         </footer>
-        <section className="mt-10 sm:mt-12">
-          <p className="font-serif text-base text-foreground">Get in touch.</p>
-          <p className="mt-5 font-mono text-xs font-light tracking-[0.05em] text-foreground sm:text-sm">
-            amandamashburn@hey.com
-          </p>
-          <p className="mt-5 font-mono text-xs font-light tracking-[0.05em] text-foreground sm:text-sm">
-            amandamashburn@mail.grokbot.com
-          </p>
-        </section>
 
         <hr className="mt-10 border-dotted border-foreground/15 sm:mt-12" />
         <p className="mt-4 text-center font-mono text-sm font-light text-muted-foreground">

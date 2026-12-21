@@ -8,11 +8,6 @@ export const SITE_DESCRIPTION =
 
 export const HOMEPAGE_LAST_UPDATED = "2026-10-09";
 
-export const CONTACT_EMAILS = [
-  "amandamashburn@hey.com",
-  "amandamashburn@mail.grokbot.com",
-] as const;
-
 export const SAME_AS = [
   "https://x.com/AmandaMashburn",
   "https://github.com/amandamashburn",
